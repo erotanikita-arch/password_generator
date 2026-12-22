@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор паролей</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    h1 { color: #4fd1c5; font-size: 1.6rem; }
+    #password {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      background: #111;
+      color: #4fd1c5;
+      border: 1px solid #333;
+      border-radius: 6px;
+      margin: 15px 0;
+      word-break: break-all;
+    }
+    label { display: block; margin: 10px 0; text-align: left; }
+    input[type="range"] { width: 100%; }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #4fd1c5;
+      color: #111;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Генератор паролей</h1>
+    <div id="password">Нажми «Создать»</div>
+
+    <label>Длина: <span id="lengthValue">16</span>
+      <input type="range" id="length" min="6" max="40" value="16">
+    </label>
+
+    <label><input type="checkbox" id="upper" checked> Заглавные буквы (A–Z)</label>
+    <label><input type="checkbox" id="lower" checked> Строчные буквы (a–z)</label>
+    <label><input type="checkbox" id="digits" checked> Цифры (0–9)</label>
+    <label><input type="checkbox" id="symbols" checked> Символы (!@#$%)</label>
+
+    <button id="generate">Создать пароль</button>
+    <button id="copy">Копировать</button>
+  </div>
+
+  <script>
+    const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const LOWER = "abcdefghijklmnopqrstuvwxyz";
+    const DIGITS = "0123456789";
+    const SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?";
+
+    const lengthInput = document.getElementById("length");
+    const lengthValue = document.getElementById("lengthValue");
+    const passwordBox = document.getElementById("password");
+
+    lengthInput.addEventListener("input", () => {
+      lengthValue.textContent = lengthInput.value;
+    });
+
+    function generatePassword() {
+      let chars = "";
+      if (document.getElementById("upper").checked) chars += UPPER;
+      if (document.getElementById("lower").checked) chars += LOWER;
+      if (document.getElementById("digits").checked) chars += DIGITS;
+      if (document.getElementById("symbols").checked) chars += SYMBOLS;
+
+      if (chars === "") {
+        passwordBox.textContent = "Выбери хотя бы один тип символов";
+        return;
+      }
+
+      const length = Number(lengthInput.value);
+      const values = new Uint32Array(length);
+      crypto.getRandomValues(values);
+
+      let password = "";
+      for (let i = 0; i < length; i++) {
+        password += chars[values[i] % chars.length];
+      }
+      passwordBox.textContent = password;
+    }
+
+    document.getElementById("generate").addEventListener("click", generatePassword);
+
+    document.getElementById("copy").addEventListener("click", () => {
+      navigator.clipboard.writeText(passwordBox.textContent);
+      alert("Пароль скопирован");
+    });
+  </script>
+</body>
+</html>
